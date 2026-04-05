@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hackstreet Boys — AI Defense Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,300;1,8..60,400;1,8..60,600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#ede8df;--bg2:#e4ddd3;--bg3:#d8d0c4;--panel:#e9e3d9;
+  --accent:#7d9d70;--accent2:#7aab6a;--adim:rgba(169,200,156,0.1);
+  --warn:#c8dbbf;--wdim:rgba(200,219,191,0.15);
+  --success:#2a7a5a;--sdim:rgba(42,122,90,0.1);
+  --danger:#b02020;--ddim:rgba(176,32,32,0.1);
+  --blue:#2f5fa8;--bdim:rgba(47,95,168,0.1);
+  --bor:rgba(47,60,71,0.13);--bor2:rgba(169,200,156,0.35);
+  --txt:#1a2228;--txt2:#37474f;--txt3:#6b7f8a;
+  --r:5px;--r2:10px;
+  --serif:'Source Serif 4',Georgia,serif;
+  --sans:'Instrument Sans',system-ui,sans-serif;
+  --mono:'Source Code Pro',monospace;
+  --display:'Source Serif 4',Georgia,serif;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg);color:var(--txt);min-height:100vh;font-size:15px;line-height:1.65;overflow-x:hidden;}
+
+/* Layout */
+.app{display:flex;flex-direction:column;min-height:100vh;}
+
+/* Header */
+header{position:sticky;top:0;z-index:200;background:rgba(237,232,223,0.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--bor);padding:0 2rem;}
+.hdr{max-width:1380px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px;gap:1rem;}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.logo-icon{width:34px;height:34px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.logo-icon svg{width:18px;height:18px;}
+.logo-name{font-family:var(--serif);font-size:1.15rem;font-weight:600;color:var(--txt);letter-spacing:-.01em;font-style:italic;}
+.logo-tag{font-family:var(--mono);font-size:.52rem;color:var(--txt3);letter-spacing:.1em;display:block;margin-top:1px;text-transform:uppercase;}
+.hright{display:flex;align-items:center;gap:10px;}
+.status-pill{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.65rem;color:var(--txt3);padding:4px 11px;border:1px solid var(--bor);border-radius:99px;background:var(--bg2);}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--txt3);transition:all .4s;}
+.sdot.on{background:var(--success);box-shadow:0 0 8px var(--success);}
+.sdot.off{background:var(--danger);}
+
+/* Nav */
+nav{background:var(--bg2);border-bottom:1px solid var(--bor);padding:0 2rem;}
+.navi{max-width:1380px;margin:0 auto;display:flex;gap:0;}
+.ntab{font-family:var(--sans);font-size:.82rem;font-weight:500;letter-spacing:.01em;padding:.72rem 1.15rem;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:var(--txt3);transition:all .15s;}
+.ntab:hover{color:var(--txt2);}
+.ntab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* Main */
+main{flex:1;padding:2.5rem 2rem;}
+.cnt{max-width:1380px;margin:0 auto;}
+.tp{display:none;animation:fadeup .22s ease;}
+.tp.active{display:block;}
+@keyframes fadeup{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+/* Section header */
+.sh{margin-bottom:2rem;}
+.st{font-family:var(--serif);font-size:1.85rem;font-weight:600;color:var(--txt);letter-spacing:-.02em;margin-bottom:.45rem;line-height:1.2;}
+.sd{font-family:var(--sans);font-size:.9rem;color:var(--txt2);max-width:620px;line-height:1.75;}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.35rem;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.35rem;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;}
+@media(max-width:960px){.g2,.g3{grid-template-columns:1fr;}.g4{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.g4{grid-template-columns:1fr;}}
+
+/* Cards */
+.card{background:var(--panel);border:1px solid var(--bor);border-radius:var(--r2);padding:1.65rem;position:relative;}
+.card-label{font-family:var(--serif);font-size:.8rem;font-weight:600;font-style:italic;letter-spacing:.01em;color:var(--accent);margin-bottom:1.1rem;display:flex;align-items:center;gap:8px;}
+.card-label::before{content:'';width:18px;height:1px;background:var(--accent);opacity:.6;}
+
+/* Stats */
+.stat{background:var(--bg3);border:1px solid var(--bor);border-radius:var(--r2);padding:1.2rem 1.4rem;position:relative;overflow:hidden;}
+.stat-bar{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ac,var(--accent));}
+.stat-val{font-family:var(--serif);font-size:2.1rem;font-weight:600;color:var(--ac,var(--accent));line-height:1;}
+.stat-lbl{font-size:.78rem;color:var(--txt2);margin-top:6px;font-weight:500;font-family:var(--sans);}
+
+/* Form */
+.fg{margin-bottom:1.1rem;}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;color:var(--txt2);margin-bottom:.45rem;font-family:var(--sans);}
+.req{color:var(--danger);font-size:.72rem;}
+.hint{font-weight:400;color:var(--txt3);font-size:.72rem;margin-left:auto;cursor:help;border-bottom:1px dashed var(--txt3);}
+input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{
+  width:100%;background:var(--bg);border:1px solid var(--bor);border-radius:var(--r);
+  padding:.65rem .9rem;color:var(--txt);font-family:var(--sans);font-size:.87rem;
+  outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(169,200,156,.18);}
+input::placeholder,textarea::placeholder{color:var(--txt3);}
+textarea{resize:vertical;min-height:76px;font-family:var(--sans);line-height:1.6;}
+select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7f8a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:2.25rem;}
+select option{background:var(--bg2);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--sans);font-size:.84rem;font-weight:600;padding:.62rem 1.25rem;border:none;border-radius:var(--r);cursor:pointer;transition:all .15s;letter-spacing:.01em;white-space:nowrap;}
+.btn:active:not(:disabled){transform:scale(.97);}
+.btn:disabled{opacity:.38;cursor:not-allowed;}
+.btn-primary{background:var(--accent);color:#1a2228;}.btn-primary:hover:not(:disabled){background:var(--accent2);color:#fff;}
+.btn-ghost{background:transparent;color:var(--txt2);border:1px solid var(--bor);}.btn-ghost:hover{color:var(--txt);border-color:rgba(47,60,71,.35);}
+.btn-success{background:var(--sdim);color:var(--success);border:1px solid rgba(42,122,90,.25);}.btn-success:hover{background:rgba(42,122,90,.15);}
+.btn-danger{background:var(--ddim);color:var(--danger);border:1px solid rgba(176,32,32,.25);}
+.btn-sm{padding:.4rem .9rem;font-size:.78rem;}
+.btn-xs{padding:.28rem .65rem;font-size:.72rem;}
+.btn-w{width:100%;}
+
+/* Badges */
+.badge{display:inline-block;font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:4px;font-weight:500;}
+.badge-c{background:var(--ddim);color:var(--danger);border:1px solid rgba(176,32,32,.22);}
+.badge-h{background:var(--wdim);color:var(--accent2);border:1px solid rgba(169,200,156,.35);}
+.badge-m{background:rgba(180,140,0,.08);color:#8a6800;border:1px solid rgba(180,140,0,.2);}
+.badge-l{background:var(--sdim);color:var(--success);border:1px solid rgba(42,122,90,.25);}
+.badge-i{background:var(--bdim);color:var(--blue);border:1px solid rgba(47,95,168,.25);}
+
+/* Terminal output — softened, more editorial */
+.terminal{background:var(--bg);border:1px solid var(--bor2);border-radius:var(--r);padding:1.3rem 1.4rem;min-height:130px;font-family:var(--serif);font-size:.92rem;color:var(--txt);line-height:1.9;white-space:pre-wrap;word-break:break-word;position:relative;}
+.terminal.empty{color:var(--txt3);font-style:italic;font-family:var(--serif);}
+.cursor{display:inline-block;width:7px;height:1em;background:var(--accent);margin-left:2px;animation:blink .75s step-end infinite;vertical-align:text-bottom;}
+@keyframes blink{50%{opacity:0;}}
+.spinner{width:15px;height:15px;border:2px solid rgba(169,200,156,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;display:none;}
+.spinner.on{display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Attack cards */
+.acard{background:var(--bg2);border:1px solid var(--bor);border-radius:var(--r2);padding:1.2rem 1.35rem;cursor:pointer;transition:border-color .15s,transform .12s,box-shadow .18s;}
+.acard:hover{border-color:rgba(169,200,156,.5);transform:translateY(-2px);box-shadow:0 8px 28px rgba(47,60,71,.14);}
+.acard:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.acard-title{font-family:var(--serif);font-size:.95rem;font-weight:600;color:var(--txt);margin-bottom:4px;line-height:1.4;}
+.acard-cat{font-family:var(--mono);font-size:.63rem;color:var(--txt3);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.07em;}
+.acard-foot{display:flex;align-items:center;justify-content:space-between;padding-top:.6rem;border-top:1px solid var(--bor);margin-top:.5rem;}
+.acard-mitre{font-family:var(--mono);font-size:.63rem;color:var(--accent);}
+.acard-arr{font-size:.72rem;color:var(--accent);opacity:0;transition:opacity .15s;}
+.acard:hover .acard-arr{opacity:1;}
+
+/* Drawer */
+.overlay{position:fixed;inset:0;background:rgba(26,34,40,.45);backdrop-filter:blur(4px);z-index:300;opacity:0;pointer-events:none;transition:opacity .22s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,96vw);background:var(--bg2);border-left:1px solid var(--bor2);z-index:301;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);overflow-y:auto;display:flex;flex-direction:column;}
+.drawer.open{transform:translateX(0);}
+.drawer-head{padding:1.2rem 1.6rem;border-bottom:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2);z-index:1;}
+.drawer-body{padding:1.6rem;flex:1;}
+.drawer-lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--txt3);margin-bottom:.35rem;}
+.drawer-val{font-family:var(--sans);font-size:.88rem;color:var(--txt);line-height:1.65;}
+.drawer-val.mono{font-family:var(--mono);font-size:.78rem;color:var(--accent);}
+.drawer-solution{background:var(--adim);border:1px solid rgba(169,200,156,.3);border-radius:var(--r);padding:1.1rem;font-family:var(--serif);font-size:.9rem;color:var(--txt);line-height:1.85;}
+.xcl{background:none;border:none;cursor:pointer;color:var(--txt3);font-size:1.1rem;padding:4px 8px;border-radius:4px;transition:color .15s;}
+.xcl:hover{color:var(--txt);}
+
+/* Modal */
+.modal-wrap{position:fixed;inset:0;background:rgba(26,34,40,.6);backdrop-filter:blur(10px);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s;}
+.modal-wrap.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--bor2);border-radius:var(--r2);padding:2.1rem;width:min(420px,92vw);position:relative;transform:scale(.96);transition:transform .18s;}
+.modal-wrap.open .modal{transform:scale(1);}
+.modal-title{font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--txt);margin-bottom:.2rem;}
+.modal-tabs{display:flex;border-bottom:1px solid var(--bor);margin-bottom:1.5rem;}
+.mtab{flex:1;padding:.55rem;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-size:.82rem;font-weight:600;color:var(--txt3);transition:all .15s;font-family:var(--sans);}
+.mtab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.mpanel{display:none;}.mpanel.active{display:block;}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.35rem;align-items:center;}
+.filter-bar input{flex:1;min-width:200px;}
+.filter-bar select{min-width:145px;width:auto;}
+.result-info{font-family:var(--mono);font-size:.66rem;color:var(--txt3);white-space:nowrap;}
+
+/* Callouts */
+.callout{display:flex;gap:12px;padding:.95rem 1.1rem;border-radius:var(--r);border:1px solid;font-size:.85rem;line-height:1.75;}
+.callout-info{background:var(--adim);border-color:rgba(169,200,156,.35);color:var(--accent2);}
+.callout-warn{background:var(--wdim);border-color:rgba(169,200,156,.3);color:var(--accent2);}
+.callout-success{background:var(--sdim);border-color:rgba(42,122,90,.25);color:var(--success);}
+.callout-icon{font-size:1rem;flex-shrink:0;margin-top:2px;}
+
+/* Finding cards */
+.finding{background:var(--bg3);border-left:3px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:.95rem 1.1rem;margin-bottom:.7rem;}
+.finding-warn{border-left-color:var(--danger);}
+.finding-ok{border-left-color:var(--success);}
+.finding-title{font-family:var(--serif);font-weight:600;font-size:.9rem;color:var(--txt);margin-bottom:.25rem;}
+.finding-warn .finding-title{color:var(--danger);}
+.finding-ok .finding-title{color:var(--success);}
+.finding-body{font-size:.82rem;color:var(--txt2);line-height:1.7;}
+
+/* Steps */
+.step{display:flex;gap:13px;margin-bottom:.75rem;}
+.step-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--adim);border:1px solid rgba(169,200,156,.4);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--accent2);font-family:var(--serif);}
+.step-txt{font-size:.85rem;color:var(--txt2);line-height:1.6;padding-top:3px;}
+
+/* Metrics row */
+.metrics-row{display:flex;gap:1.65rem;flex-wrap:wrap;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--bor);}
+.metric-item{display:flex;flex-direction:column;gap:2px;}
+.metric-lbl{font-family:var(--mono);font-size:.62rem;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;}
+.metric-val{font-family:var(--serif);font-size:.9rem;font-weight:600;color:var(--accent);}
+
+/* About table */
+.spec-row{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--bor);}
+.spec-row:last-child{border-bottom:none;}
+.spec-lbl{font-size:.84rem;color:var(--txt2);font-family:var(--sans);}
+.spec-val{font-family:var(--mono);font-size:.78rem;color:var(--accent);}
+
+/* Heuristics grid */
+.heuristic{background:var(--bg3);border:1px solid var(--bor);border-radius:var(--r);padding:1rem 1.1rem;margin-bottom:.7rem;}
+.heuristic-title{font-family:var(--serif);font-size:.88rem;font-weight:600;color:var(--txt);margin-bottom:.3rem;}
+.heuristic-body{font-size:.82rem;color:var(--txt2);line-height:1.68;}
+
+/* Toast */
+#toasts{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9000;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--bg3);border:1px solid var(--bor2);border-radius:var(--r2);padding:.7rem 1.05rem;font-size:.82rem;color:var(--txt);display:flex;align-items:center;gap:9px;box-shadow:0 4px 20px rgba(47,60,71,.18);animation:toastup .2s ease;max-width:300px;font-family:var(--sans);}
+@keyframes toastup{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.toast-icon{font-size:.85rem;flex-shrink:0;}
+.toast-s .toast-icon{color:var(--success);}
+.toast-e .toast-icon{color:var(--danger);}
+.toast-w .toast-icon{color:var(--warn);}
+
+/* Util */
+hr{border:none;border-top:1px solid var(--bor);margin:1.35rem 0;}
+.flex{display:flex;}.ic{align-items:center;}.jb{justify-content:space-between;}.col{flex-direction:column;}
+.gap1{gap:.4rem;}.gap2{gap:.75rem;}.gap3{gap:1.1rem;}
+.wrap{flex-wrap:wrap;}
+.mt1{margin-top:.5rem;}.mt2{margin-top:1rem;}.mt3{margin-top:1.6rem;}
+.mb1{margin-bottom:.5rem;}.mb2{margin-bottom:1rem;}.mb3{margin-bottom:1.6rem;}
+.w100{width:100%;}
+.ts{font-size:.85rem;}.txs{font-size:.75rem;}
+.tc{color:var(--txt2);}.td{color:var(--txt3);}.ta{color:var(--accent);}.ts2{color:var(--success);}
+.mono{font-family:var(--mono);}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bor2);border-radius:3px;}
+</style>
+</head>
+<body>
+<div id="toasts" aria-live="polite" role="status"></div>
+
+<!-- Auth Modal -->
+<div class="modal-wrap" id="auth-modal" role="dialog" aria-modal="true" aria-label="Authentication">
+  <div class="modal">
+    <button class="xcl" onclick="closeAuth()" style="position:absolute;top:1rem;right:1rem;" aria-label="Close">✕</button>
+    <div class="flex ic gap2 mb2">
+      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <span style="font-family:var(--serif);font-weight:600;font-style:italic;color:var(--txt);font-size:1.1rem;">Hackstreet Boys</span>
+    </div>
+    <div class="modal-tabs">
+      <button class="mtab active" onclick="authTab('login')">Sign in</button>
+      <button class="mtab" onclick="authTab('reg')">Create account</button>
+    </div>
+    <div class="mpanel active" id="ap-login">
+      <div class="fg"><label class="lbl" for="ae">Email</label><input type="email" id="ae" placeholder="analyst@company.com"></div>
+      <div class="fg"><label class="lbl" for="ap">Password</label><input type="password" id="ap" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-w mt2" onclick="doLogin()">Sign in</button>
+      <p class="txs td mt2" style="text-align:center;">Demo: any credentials work</p>
+    </div>
+    <div class="mpanel" id="ap-reg">
+      <div class="fg"><label class="lbl" for="rn">Display name <span class="req">*</span></label><input type="text" id="rn" placeholder="Your name"></div>
+      <div class="fg"><label class="lbl" for="re">Email <span class="req">*</span></label><input type="email" id="re" placeholder="analyst@company.com"></div>
+      <div class="fg"><label class="lbl" for="rp">Password <span class="req">*</span></label><input type="password" id="rp" placeholder="Min 8 characters"></div>
+      <button class="btn btn-primary btn-w mt2" onclick="doReg()">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drawer -->
+<div class="overlay" id="overlay" onclick="closeDr()"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Attack detail">
+  <div class="drawer-head">
+    <span style="font-family:var(--serif);font-size:.8rem;font-style:italic;color:var(--accent);">Intel File</span>
+    <button class="xcl" onclick="closeDr()" aria-label="Close">✕</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<div class="app">
+  <header>
+    <div class="hdr">
+      <a href="#" class="logo" aria-label="Hackstreet Boys">
+        <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <div><span class="logo-name">Hackstreet Boys</span><span class="logo-tag">AI Defense Intelligence · Data Heist 2026</span></div>
+      </a>
+      <div class="hright">
+        <div class="status-pill" aria-live="polite"><div class="sdot" id="sdot"></div><span id="stxt">Connecting…</span></div>
+        <div id="auth-area"><button class="btn btn-ghost btn-sm" onclick="openAuth()">Sign in</button></div>
+      </div>
+    </div>
+  </header>
+
+  <nav aria-label="Main navigation">
+    <div class="navi">
+      <button class="ntab active" onclick="goTab('analyze')">Analyze</button>
+      <button class="ntab" onclick="goTab('explorer')">Intel Explorer</button>
+      <button class="ntab" onclick="goTab('dashboard')">EDA Dashboard</button>
+      <button class="ntab" onclick="goTab('mine')">My Intel</button>
+      <button class="ntab" onclick="goTab('about')">About</button>
+    </div>
+  </nav>
+
+  <main>
+  <div class="cnt">
+
+<!-- ═══ ANALYZE ══════════════════════════════════════════════════════════════ -->
+<div class="tp active" id="tab-analyze">
+  <div class="sh">
+    <h1 class="st">Attack Analysis</h1>
+    <p class="sd" style="font-family:var(--serif);">Describe a cyberattack scenario and Hackstreet Boys will generate a contextual, human-readable defense recommendation — not a template, not a lookup. Fine-tuned on real-world attack-defense pairs.</p>
+  </div>
+  <div class="callout callout-info mb2">
+    <span class="callout-icon">◈</span>
+    <span><strong>BERTScore F1: 0.885</strong> — trained on 14,050 real attack-defense pairs across 28 categories. Semantic similarity to ground-truth solutions tested and validated.</span>
+  </div>
+  <div class="g2" style="align-items:start;">
+    <div class="flex col gap3">
+      <div class="card">
+        <p class="card-label">Attack Profile Input</p>
+        <div class="g2" style="gap:.75rem;">
+          <div class="fg" style="margin:0;"><label class="lbl" for="ft">Title <span class="req">*</span></label><input type="text" id="ft" placeholder="e.g. SQL Injection via Login Form" required></div>
+          <div class="fg" style="margin:0;"><label class="lbl" for="fc">Category <span class="req">*</span></label>
+            <select id="fc" required>
+              <option value="">— Select —</option>
+              <option>Web Application Security</option><option>Network Security</option>
+              <option>Social Engineering</option><option>Insider Threat</option>
+              <option>Ransomware</option><option>Cloud Security</option>
+              <option>AI/ML Security</option><option>IoT Security</option>
+              <option>Satellite Infrastructure</option><option>Forensics &amp; IR</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg mt2"><label class="lbl" for="fsc">Scenario <span class="hint" title="Plain-language description of what the attacker is doing">what is it?</span></label><textarea id="fsc" placeholder="Describe the attack in plain language…"></textarea></div>
+        <div class="fg"><label class="lbl" for="fst">Attack steps <span class="hint" title="Step-by-step attacker sequence">step-by-step</span></label><textarea id="fst" placeholder="1. Reconnaissance  2. Exploitation  3. …"></textarea></div>
+        <div class="g2" style="gap:.75rem;">
+          <div class="fg" style="margin:0;"><label class="lbl" for="fta">Target type</label><input type="text" id="fta" placeholder="e.g. Web Server, Endpoints"></div>
+          <div class="fg" style="margin:0;"><label class="lbl" for="fv">Vulnerability</label><input type="text" id="fv" placeholder="e.g. Unpatched CVE, Weak Auth"></div>
+        </div>
+        <div class="g2" style="gap:.75rem;margin-top:1rem;">
+          <div class="fg" style="margin:0;"><label class="lbl" for="fm">MITRE ATT&amp;CK <span class="hint" title="e.g. T1190">format?</span></label><input type="text" id="fm" placeholder="T1xxx or TA00xx"></div>
+          <div class="fg" style="margin:0;"><label class="lbl" for="fd">Detection method</label><input type="text" id="fd" placeholder="e.g. IDS alerts, WAF logs"></div>
+        </div>
+        <div class="flex gap2 mt2 wrap">
+          <button class="btn btn-primary" id="run-btn" onclick="runAnalysis()" style="flex:1;"><span id="run-txt">Generate Defense</span><div class="spinner" id="run-sp"></div></button>
+          <button class="btn btn-ghost btn-sm" onclick="clrForm()">Clear</button>
+          <button class="btn btn-success btn-sm" id="save-btn" onclick="saveToMine()" style="display:none;">Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label">Quick-fill presets</p>
+        <p class="ts tc mb2">Load a known attack profile — then generate or customize.</p>
+        <div class="flex gap2 wrap">
+          <button class="btn btn-ghost btn-sm" onclick="preset('sqli')">SQL Injection</button>
+          <button class="btn btn-ghost btn-sm" onclick="preset('ransomware')">Ransomware</button>
+          <button class="btn btn-ghost btn-sm" onclick="preset('phishing')">Phishing</button>
+          <button class="btn btn-ghost btn-sm" onclick="preset('ddos')">DDoS</button>
+          <button class="btn btn-ghost btn-sm" onclick="preset('ml')">ML Poisoning</button>
+        </div>
+      </div>
+    </div>
+    <div class="flex col gap3">
+      <div class="card">
+        <div class="flex jb ic mb2">
+          <p class="card-label" style="margin:0;">Defense Recommendation</p>
+          <button class="btn btn-ghost btn-xs" id="copy-btn" onclick="cpOut()" style="display:none;">Copy</button>
+        </div>
+        <div class="terminal empty" id="obox" aria-live="polite">
+          <span id="out-ph">// Awaiting attack profile…<br><br>Fill in the form and press <strong>Generate Defense</strong>.<br>Use a preset to get started in one click.</span>
+          <span id="out-txt" style="display:none;"></span>
+          <span class="cursor" id="out-cur" style="display:none;"></span>
+        </div>
+        <div id="out-meta" style="display:none;">
+          <div class="metrics-row">
+            <div class="metric-item"><div class="metric-lbl">Model</div><div class="metric-val">Hackstreet Boys-t5</div></div>
+            <div class="metric-item"><div class="metric-lbl">Beams</div><div class="metric-val">4</div></div>
+            <div class="metric-item"><div class="metric-lbl">Time</div><div class="metric-val" id="m-time">—</div></div>
+            <div class="metric-item"><div class="metric-lbl">Fields</div><div class="metric-val" id="m-fields">—</div></div>
+            <div class="metric-item"><div class="metric-lbl">Coverage</div><div class="metric-val" id="m-cov">—</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label">How it works</p>
+        <div class="flex col" style="gap:.6rem;">
+          <div class="step"><div class="step-num">1</div><div class="step-txt">Your 8 input fields are combined into a structured prompt string (up to 512 tokens)</div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-txt">T5 encoder processes the full multi-field context simultaneously</div></div>
+          <div class="step"><div class="step-num">3</div><div class="step-txt">Decoder generates free-form defense text via beam search (4 beams)</div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-txt">Novel attacks get meaningful recommendations — this is inference, not lookup</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EXPLORER ══════════════════════════════════════════════════════════════ -->
+<div class="tp" id="tab-explorer">
+  <div class="sh"><h1 class="st">Intel Explorer</h1><p class="sd" style="font-family:var(--serif);">Browse and filter the attack-defense knowledge base. Open any entry to see the full intelligence file and send it directly to the analyzer.</p></div>
+  <div class="g4 mb2">
+    <div class="stat" style="--ac:var(--accent);"><div class="stat-bar"></div><div class="stat-val" id="es1">—</div><div class="stat-lbl">Total entries</div></div>
+    <div class="stat" style="--ac:var(--danger);"><div class="stat-bar"></div><div class="stat-val" id="es2">—</div><div class="stat-lbl">Critical severity</div></div>
+    <div class="stat" style="--ac:var(--accent);"><div class="stat-bar"></div><div class="stat-val" id="es3">—</div><div class="stat-lbl">Categories</div></div>
+    <div class="stat" style="--ac:var(--success);"><div class="stat-bar"></div><div class="stat-val" id="es4">—</div><div class="stat-lbl">User-submitted</div></div>
+  </div>
+  <div class="filter-bar" role="search">
+    <input type="search" id="eq" placeholder="Search by title, category, MITRE…" oninput="filterExp()">
+    <select id="esev" onchange="filterExp()"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="ecat" onchange="filterExp()"><option value="">All categories</option></select>
+    <span class="result-info" id="ecnt" aria-live="polite"></span>
+  </div>
+  <div class="g3" id="egrid" aria-label="Attack entries"></div>
+  <p id="enone" style="display:none;color:var(--txt3);font-family:var(--mono);font-size:.8rem;text-align:center;padding:3rem;">// No entries match current filters.</p>
+</div>
+
+<!-- ═══ EDA DASHBOARD ════════════════════════════════════════════════════════ -->
+<div class="tp" id="tab-dashboard">
+  <div class="sh"><h1 class="st">EDA Dashboard</h1><p class="sd" style="font-family:var(--serif);">Exploratory analysis of the 14,050-entry training corpus. Each chart addresses a specific question about the data — and justifies why Hackstreet Boys was needed.</p></div>
+  <div class="callout callout-info mb2">
+    <span class="callout-icon">◈</span>
+    <span><strong>Research question:</strong> Do similar attacks receive consistent defense strategies, or is cybersecurity response fragmented? These charts measure the answer directly.</span>
+  </div>
+  <div class="card mb2">
+    <p class="card-label">Key preprocessing findings</p>
+    <div class="g2">
+      <div>
+        <div class="finding finding-warn"><div class="finding-title">233 exact duplicates identified</div><div class="finding-body">Concentrated in Insider Threat (110 rows) and Forensics & IR (50 rows). Introduced during data collection — identified via full-row hashing across all 10 columns.</div></div>
+        <div class="finding finding-warn"><div class="finding-title">Embedded MITRE codes in wrong columns</div><div class="finding-body">T1059.001-style codes found inline in Detection Method, Solution, and Attack Steps. Required strict regex with word-boundary rules to strip — hardware IDs like FT2232H had to be preserved.</div></div>
+        <div class="finding finding-warn"><div class="finding-title">Raw HTML and Markdown in text fields</div><div class="finding-body">&lt;br&gt;, &lt;script&gt;, **bold**, ### headers embedded mid-cell — remnants of web scraping. Would have been tokenized as noise by T5's SentencePiece tokenizer.</div></div>
+      </div>
+      <div>
+        <div class="finding finding-ok"><div class="finding-title">28 categories — broad coverage achieved</div><div class="finding-body">14,050 clean entries span categories from classic web vulnerabilities to satellite infrastructure, AI/ML exploits, and blockchain/Web3 attacks.</div></div>
+        <div class="finding finding-ok"><div class="finding-title">80/20 stratified train/test split</div><div class="finding-body">11,240 training / 2,810 test. Stratified by category so all 28 attack types appear in both splits with proportional representation.</div></div>
+        <div class="finding"><div class="finding-title">Class imbalance — acknowledged</div><div class="finding-body">Web App Security and Network Security are overrepresented. Satellite Infrastructure and IoT have fewer entries — model may generalize less well to these categories.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2 mb2">
+    <div class="card"><p class="card-label">Attack distribution by category</p><p class="txs td mono mb2">// Which attack types dominate the training corpus?</p><div style="position:relative;height:280px;"><canvas id="ch-cat"></canvas></div></div>
+    <div class="card"><p class="card-label">Severity breakdown</p><p class="txs td mono mb2">// How dangerous is the average incident in the corpus?</p><div style="position:relative;height:280px;"><canvas id="ch-sev"></canvas></div></div>
+  </div>
+  <div class="g2 mb2">
+    <div class="card"><p class="card-label">Top defense mechanisms prescribed</p><p class="txs td mono mb2">// What defenses appear most frequently across all solutions?</p><div style="position:relative;height:280px;"><canvas id="ch-def"></canvas></div></div>
+    <div class="card"><p class="card-label">Defense consistency (entropy) by category</p><p class="txs td mono mb2">// Core finding: higher entropy = more fragmented response. These are where Hackstreet Boys adds the most value.</p><div style="position:relative;height:280px;"><canvas id="ch-ent"></canvas></div></div>
+  </div>
+  <div class="card mb2">
+    <p class="card-label">T5 training loss curve — 3 epochs</p>
+    <p class="txs td mono mb2">// Consistent decrease confirms model convergence. Loss still dropping at epoch 3 — additional training would improve scores further.</p>
+    <div style="position:relative;height:220px;"><canvas id="ch-loss"></canvas></div>
+  </div>
+  <div class="card mb2">
+    <p class="card-label">Model evaluation results</p>
+    <div class="g4">
+      <div class="stat" style="--ac:var(--success);"><div class="stat-bar"></div><div class="stat-val">0.885</div><div class="stat-lbl">BERTScore F1</div></div>
+      <div class="stat" style="--ac:var(--accent);"><div class="stat-bar"></div><div class="stat-val">0.257</div><div class="stat-lbl">ROUGE-1</div></div>
+      <div class="stat" style="--ac:var(--accent);"><div class="stat-bar"></div><div class="stat-val">0.062</div><div class="stat-lbl">ROUGE-2</div></div>
+      <div class="stat" style="--ac:var(--accent);"><div class="stat-bar"></div><div class="stat-val">0.222</div><div class="stat-lbl">ROUGE-L</div></div>
+    </div>
+    <div class="callout callout-success mt2">
+      <span class="callout-icon">✓</span>
+      <span>Low ROUGE / high BERTScore gap is a finding itself — cybersecurity solutions are naturally paraphrase-heavy. Exact-match metrics are insufficient for this domain; semantic evaluation is required. BERTScore F1 of 0.885 confirms the model generates semantically correct defenses even when phrased differently.</span>
+    </div>
+  </div>
+  <div class="callout callout-warn">
+    <span class="callout-icon">!</span>
+    <span><strong>Data limitations:</strong> Structured/curated dataset — not raw operational logs. Findings are directional, not ground truth. Class imbalance may reduce quality for IoT and Satellite categories. 3 epochs only — model had not fully converged at time of evaluation.</span>
+  </div>
+</div>
+
+<!-- ═══ MY INTEL ══════════════════════════════════════════════════════════════ -->
+<div class="tp" id="tab-mine">
+  <div class="sh"><h1 class="st">My Intel</h1><p class="sd" style="font-family:var(--serif);">Save your own attack-defense entries — generated by Hackstreet Boys or written manually. Stored locally and visible in the Intel Explorer.</p></div>
+  <div id="mine-auth-wall" style="display:none;" class="mb2">
+    <div class="callout callout-info" style="max-width:500px;">
+      <span class="callout-icon">◈</span>
+      <span>Sign in to save and manage your own intelligence entries. <button class="btn btn-ghost btn-xs" onclick="openAuth()" style="margin-left:8px;">Sign in →</button></span>
+    </div>
+  </div>
+  <div id="mine-cont">
+    <div class="card mb2">
+      <p class="card-label">Add new entry</p>
+      <div class="g2">
+        <div>
+          <div class="fg"><label class="lbl" for="mtt">Attack title <span class="req">*</span></label><input type="text" id="mtt" placeholder="Give this attack a clear name"></div>
+          <div class="g2" style="gap:.75rem;">
+            <div class="fg" style="margin:0;"><label class="lbl" for="mct">Category</label><select id="mct"><option value="">— Select —</option><option>Web Application Security</option><option>Network Security</option><option>Social Engineering</option><option>Insider Threat</option><option>Ransomware</option><option>Cloud Security</option><option>AI/ML Security</option><option>IoT Security</option><option>Other</option></select></div>
+            <div class="fg" style="margin:0;"><label class="lbl" for="msv">Severity</label><select id="msv"><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div>
+          </div>
+          <div class="fg mt1"><label class="lbl" for="mmi">MITRE ATT&amp;CK</label><input type="text" id="mmi" placeholder="T1xxx"></div>
+        </div>
+        <div>
+          <div class="fg"><label class="lbl" for="mvu">Vulnerability / attack vector</label><textarea id="mvu" placeholder="Describe the exploited weakness…"></textarea></div>
+          <div class="fg"><label class="lbl" for="mso">Defense / solution <span class="req">*</span></label><textarea id="mso" placeholder="What defenses should be applied?"></textarea></div>
+        </div>
+      </div>
+      <div class="flex gap2 mt2 wrap">
+        <button class="btn btn-primary" onclick="addEntry()">Save entry</button>
+        <button class="btn btn-ghost btn-sm" onclick="clrMine()">Clear</button>
+      </div>
+    </div>
+    <div class="flex jb ic mb2 wrap gap2">
+      <h2 class="ts" style="font-weight:600;color:var(--txt2);">Saved entries (<span id="mine-cnt">0</span>)</h2>
+      <div class="flex gap2"><button class="btn btn-ghost btn-xs" onclick="exportMine()">Export JSON</button><button class="btn btn-danger btn-xs" onclick="clearAll()">Clear all</button></div>
+    </div>
+    <div class="g3" id="mine-grid"></div>
+    <div id="mine-empty" class="callout callout-info" style="max-width:500px;"><span class="callout-icon">↑</span><span>No saved entries yet. Fill in the form above, or use <strong>Save</strong> after generating a defense on the Analyze tab.</span></div>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ══════════════════════════════════════════════════════════════════ -->
+<div class="tp" id="tab-about">
+  <div class="sh"><h1 class="st">About Hackstreet Boys</h1><p class="sd" style="font-family:var(--serif);">Architecture, training decisions, evaluation results, and design rationale. Built for Heist Datathon 2026 — UC Irvine.</p></div>
+  <div class="g2 mb2">
+    <div class="card">
+      <p class="card-label">Why we built this</p>
+      <p class="ts tc" style="line-height:1.9;font-family:var(--serif);font-size:.95rem;">Every 1.2 seconds a cyberattack is launched somewhere in the world. As CS students with a personal stake in data security, we set out to answer: <em style="color:var(--accent);">can a model learn consistent, contextual defense recommendations from historical attack-defense pairs?</em><br><br>The answer is yes. Hackstreet Boys, fine-tuned on 14,050 real attack scenarios across 28 categories, generates semantically accurate defense recommendations with BERTScore F1 of 0.885 — confirming that AI can serve as a meaningful first-line defense advisor.</p>
+    </div>
+    <div class="card">
+      <p class="card-label">Technical specifications</p>
+      <div>
+        <div class="spec-row"><span class="spec-lbl">Base model</span><span class="spec-val">T5-base (HuggingFace)</span></div>
+        <div class="spec-row"><span class="spec-lbl">Training entries</span><span class="spec-val">14,050</span></div>
+        <div class="spec-row"><span class="spec-lbl">Attack categories</span><span class="spec-val">28</span></div>
+        <div class="spec-row"><span class="spec-lbl">Train / test split</span><span class="spec-val">80 / 20 (stratified)</span></div>
+        <div class="spec-row"><span class="spec-lbl">Optimizer</span><span class="spec-val">AdamW · lr=3e-4</span></div>
+        <div class="spec-row"><span class="spec-lbl">Epochs</span><span class="spec-val">3</span></div>
+        <div class="spec-row"><span class="spec-lbl">Inference</span><span class="spec-val">Beam search · 4 beams</span></div>
+        <div class="spec-row"><span class="spec-lbl">Max input / output</span><span class="spec-val">512 / 128 tokens</span></div>
+        <div class="spec-row"><span class="spec-lbl">BERTScore F1</span><span class="spec-val" style="color:var(--success);">0.885</span></div>
+        <div class="spec-row"><span class="spec-lbl">Stack</span><span class="spec-val">PyTorch · HuggingFace · Flask</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mb2">
+    <p class="card-label">Why T5 — the reasoning</p>
+    <p class="ts tc" style="line-height:1.9;font-family:var(--serif);font-size:.95rem;">T5 frames every NLP task as text-in → text-out. This was the natural fit: our input is 8 heterogeneous text fields and our output is free-form natural language. Encoder-only models (BERT) can't generate. Decoder-only models (GPT-2) need heavy prompt engineering for structured conditioning. T5's encoder-decoder handles both naturally.<br><br><em style="color:var(--accent);">Alternatives considered:</em> FLAN-T5 (richer but heavier — out of scope for 24 hours), GPT-2 (decoder-only, poor structured conditioning), BERT (encoder-only, can't generate). T5-base was the Goldilocks: expressive enough for free-form generation, fast enough to fine-tune in hours on a single GPU.</p>
+  </div>
+  <div class="card mb2">
+    <p class="card-label">Nielsen's 10 heuristics — applied</p>
+    <div class="g2" style="gap:.65rem;">
+      <div class="heuristic"><div class="heuristic-title">H1 · Visibility of system status</div><div class="heuristic-body">Status dot in header reflects live backend state. Spinner during inference. Output metadata shows inference time, field count, and coverage rating.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H2 · Match system to real world</div><div class="heuristic-body">Labels use practitioner vocabulary — MITRE ATT&CK, SOC, CVE, IDS/IPS. Intel Explorer mirrors a threat intelligence briefing format.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H3 · User control and freedom</div><div class="heuristic-body">Clear on every form. Drawer dismisses via button, overlay click, or Escape. Presets enable instant reset. My Intel entries are individually deletable.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H4 · Consistency and standards</div><div class="heuristic-body">Severity badges use the same color scale across all views. Monospaced labels consistently indicate system/technical information throughout.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H5 · Error prevention</div><div class="heuristic-body">Required fields marked *. MITRE field has inline format hint. Backend health checked on load before any user submission is accepted.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H6 · Recognition over recall</div><div class="heuristic-body">Quick-fill presets eliminate memory burden. Category dropdowns replace free-text. Explorer shows full context inline without navigating away.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H7 · Flexibility and efficiency</div><div class="heuristic-body">Power users can combine search + severity + category filters simultaneously. "Analyze in Hackstreet Boys" moves from browse to inference in one click.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H8 · Aesthetic and minimalist design</div><div class="heuristic-body">Every element serves a defined function. Dark theme and monospaced accents reinforce the security operations context without adding cognitive noise.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H9 · Recognize and recover from errors</div><div class="heuristic-body">Toast notifications for success, error, and warning states. Backend errors surface human-readable messages, not raw HTTP codes or stack traces.</div></div>
+      <div class="heuristic"><div class="heuristic-title">H10 · Help and documentation</div><div class="heuristic-body">This tab documents all architectural decisions. Inline hints on ambiguous fields. EDA dashboard labels each chart with the analytical question it answers.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <p class="card-label">What's next</p>
+    <div class="g2" style="gap:.65rem;">
+      <div class="finding finding-ok"><div class="finding-title">Consistency cluster analysis</div><div class="finding-body">Use model outputs to cluster similar attacks and directly measure defense fragmentation — answering Research Question 1.</div></div>
+      <div class="finding finding-ok"><div class="finding-title">REST API deployment</div><div class="finding-body">Expose Hackstreet Boys as an endpoint that integrates with existing SOC tooling and SIEM platforms.</div></div>
+      <div class="finding finding-ok"><div class="finding-title">FLAN-T5 upgrade</div><div class="finding-body">Fine-tune on FLAN-T5-large for richer, more instruction-following outputs with better generalization.</div></div>
+      <div class="finding finding-ok"><div class="finding-title">CVE + threat intel integration</div><div class="finding-body">Incorporate real-world CVE feeds and MITRE ATT&CK Navigator data to keep the model current.</div></div>
+      <div class="finding finding-ok"><div class="finding-title">Expand training corpus</div><div class="finding-body">Source additional labeled pairs from NVD, CWE, and threat intel reports to reduce category imbalance.</div></div>
+      <div class="finding finding-ok"><div class="finding-title">Additional training epochs</div><div class="finding-body">Loss was still decreasing at epoch 3 — 5–10 epochs would push BERTScore higher and improve ROUGE coverage.</div></div>
+    </div>
+  </div>
+</div>
+
+  </div>
+  </main>
+</div>
+
+<script>
+const API = 'http://localhost:5050';
+let user = JSON.parse(localStorage.getItem('cs_user') || 'null');
+let attacks = [];
+let mine = JSON.parse(localStorage.getItem('cs_mine') || '[]');
+let chartsBuilt = false;
+
+/* ─ Health check ─ */
+async function chkHealth() {
+  const dot = document.getElementById('sdot'), txt = document.getElementById('stxt');
+  try {
+    const r = await fetch(`${API}/api/health`, { signal: AbortSignal.timeout(3000) });
+    if (r.ok) { dot.className = 'sdot on'; txt.textContent = 'Model online'; }
+    else throw 0;
+  } catch { dot.className = 'sdot off'; txt.textContent = 'Backend offline'; }
+}
+chkHealth();
+
+/* ─ Tabs ─ */
+function goTab(id) {
+  document.querySelectorAll('.tp').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const btn = [...document.querySelectorAll('.ntab')].find(b => b.getAttribute('onclick')?.includes(`'${id}'`));
+  if (btn) btn.classList.add('active');
+  if (id === 'explorer') loadExp();
+  if (id === 'dashboard' && !chartsBuilt) { buildCharts(); chartsBuilt = true; }
+  if (id === 'mine') renderMine();
+}
+
+/* ─ Auth ─ */
+function openAuth() { document.getElementById('auth-modal').classList.add('open'); }
+function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+function authTab(t) {
+  document.querySelectorAll('.mtab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.mpanel').forEach(p => p.classList.remove('active'));
+  document.getElementById('ap-' + t).classList.add('active');
+  const btn = [...document.querySelectorAll('.mtab')].find(b => b.getAttribute('onclick')?.includes(t));
+  if (btn) btn.classList.add('active');
+}
+function doLogin() {
+  const e = document.getElementById('ae').value.trim(), p = document.getElementById('ap').value;
+  if (!e || !p) { toast('Enter email and password', 'e'); return; }
+  setUser({ name: e.split('@')[0], email: e }); closeAuth(); toast('Welcome back!', 's');
+}
+function doReg() {
+  const n = document.getElementById('rn').value.trim(), e = document.getElementById('re').value.trim(), p = document.getElementById('rp').value;
+  if (!n || !e) { toast('Name and email are required', 'e'); return; }
+  if (p.length < 8) { toast('Password must be 8+ characters', 'e'); return; }
+  setUser({ name: n, email: e }); closeAuth(); toast(`Welcome, ${n}!`, 's');
+}
+function setUser(u) {
+  user = u; localStorage.setItem('cs_user', JSON.stringify(u));
+  document.getElementById('auth-area').innerHTML = `<span style="font-size:.8rem;color:var(--txt2);font-weight:500;">${esc(u.name)}</span><button class="btn btn-ghost btn-xs" onclick="signOut()" style="margin-left:8px;">Sign out</button>`;
+  renderMine();
+}
+function signOut() { user = null; localStorage.removeItem('cs_user'); document.getElementById('auth-area').innerHTML = `<button class="btn btn-ghost btn-sm" onclick="openAuth()">Sign in</button>`; toast('Signed out', 's'); }
+if (user) setUser(user);
+
+/* ─ Presets ─ */
+const PRESETS = {
+  sqli: { t: 'SQL Injection via Login Form', c: 'Web Application Security', sc: 'Attacker bypasses authentication by injecting malicious SQL into the login form username field.', st: "1. Identify login form\n2. Inject ' OR 1=1-- payload\n3. Bypass authentication\n4. Extract DB schema\n5. Exfiltrate records", ta: 'Web Server / Database', v: 'Unsanitized user input in authentication query', m: 'T1190', d: 'WAF alerts, anomalous DB query patterns in access logs' },
+  ransomware: { t: 'Ransomware via Exposed RDP', c: 'Ransomware', sc: 'Attacker brute-forces an exposed RDP port, gains admin access, deploys ransomware to encrypt file shares.', st: '1. Scan for open port 3389\n2. Brute-force weak credentials\n3. Lateral movement\n4. Deploy file encryptor\n5. Drop ransom note', ta: 'Windows Endpoints / File Servers', v: 'Exposed RDP port, weak credentials, no MFA', m: 'T1110, T1486', d: 'Failed login spikes, file entropy monitoring, IDS alerts' },
+  phishing: { t: 'Spear Phishing — Executive Impersonation', c: 'Social Engineering', sc: 'Attacker sends targeted email impersonating the CEO to trick finance staff into credential submission.', st: '1. Research target via LinkedIn\n2. Craft tailored email with spoofed display name\n3. Include malicious PDF\n4. Harvest credentials via fake login page', ta: 'Corporate Employees', v: 'No DMARC enforcement, lack of MFA, insufficient security awareness', m: 'T1566.001', d: 'Email gateway alerts, user-reported suspicious emails' },
+  ddos: { t: 'DDoS via DNS Amplification', c: 'Network Security', sc: 'Attacker uses misconfigured open DNS resolvers to amplify traffic and overwhelm target infrastructure.', st: '1. Identify open DNS resolvers\n2. Spoof victim IP\n3. Send high-volume DNS queries\n4. Amplified responses flood target\n5. Service unavailable', ta: 'Public Web Infrastructure', v: 'Open DNS resolvers, no rate limiting', m: 'T1498.002', d: 'Traffic volume anomalies, ISP alerts, CDN dashboards' },
+  ml: { t: 'Adversarial ML Model Poisoning', c: 'AI/ML Security', sc: 'Attacker injects malicious training examples to cause misclassification of specific inputs at inference time.', st: '1. Identify data ingestion point\n2. Craft adversarial examples\n3. Inject poisoned samples into training pipeline\n4. Model trained with backdoor\n5. Trigger misclassification', ta: 'ML Pipeline / Training Infrastructure', v: 'Unvalidated training data sources, no data provenance', m: 'T1565', d: 'Model performance drift monitoring, statistical outlier detection' }
+};
+function preset(k) {
+  const p = PRESETS[k]; if (!p) return;
+  document.getElementById('ft').value = p.t; document.getElementById('fc').value = p.c;
+  document.getElementById('fsc').value = p.sc; document.getElementById('fst').value = p.st;
+  document.getElementById('fta').value = p.ta; document.getElementById('fv').value = p.v;
+  document.getElementById('fm').value = p.m; document.getElementById('fd').value = p.d;
+  toast('Preset loaded — click Generate Defense', 's');
+}
+
+/* ─ Analysis ─ */
+async function runAnalysis() {
+  const t = document.getElementById('ft').value.trim(), c = document.getElementById('fc').value;
+  if (!t) { toast('Attack title is required', 'e'); document.getElementById('ft').focus(); return; }
+  if (!c) { toast('Please select a category', 'e'); document.getElementById('fc').focus(); return; }
+  busy(true); resetOut();
+  const pay = { title: t, category: c, scenario: document.getElementById('fsc').value.trim(), attack_steps: document.getElementById('fst').value.trim(), target_type: document.getElementById('fta').value.trim(), vulnerability: document.getElementById('fv').value.trim(), mitre: document.getElementById('fm').value.trim(), detection: document.getElementById('fd').value.trim() };
+  const used = Object.values(pay).filter(v => v).length;
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`${API}/api/analyze`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pay), signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json(); const ms = ((performance.now() - t0) / 1000).toFixed(2);
+    busy(false); typeOut(d.solution);
+    document.getElementById('m-time').textContent = ms + 's';
+    document.getElementById('m-fields').textContent = used + ' / 8';
+    document.getElementById('m-cov').textContent = used >= 6 ? 'Comprehensive' : used >= 4 ? 'Moderate' : 'Basic';
+    document.getElementById('out-meta').style.display = 'block';
+    document.getElementById('copy-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    toast('Defense generated', 's');
+  } catch (e) {
+    busy(false);
+    const msg = e.name === 'TimeoutError' ? 'Request timed out — model may still be loading' : `Cannot reach backend. Make sure app.py is running on port 5050.\n(${e.message})`;
+    errOut(msg); toast('Inference failed', 'e');
+  }
+}
+function busy(on) { const b = document.getElementById('run-btn'), t = document.getElementById('run-txt'), s = document.getElementById('run-sp'); b.disabled = on; t.textContent = on ? 'Analyzing…' : 'Generate Defense'; s.classList.toggle('on', on); }
+function resetOut() { const bx = document.getElementById('obox'); bx.classList.add('empty'); document.getElementById('out-ph').style.display = ''; const t = document.getElementById('out-txt'); t.style.display = 'none'; t.textContent = ''; t.style.color = ''; document.getElementById('out-cur').style.display = 'none'; document.getElementById('out-meta').style.display = 'none'; document.getElementById('copy-btn').style.display = 'none'; document.getElementById('save-btn').style.display = 'none'; }
+function errOut(m) { const bx = document.getElementById('obox'); bx.classList.remove('empty'); document.getElementById('out-ph').style.display = 'none'; const t = document.getElementById('out-txt'); t.style.display = ''; t.style.color = 'var(--danger)'; t.textContent = '// ERROR\n' + m; }
+function typeOut(text) { const bx = document.getElementById('obox'); bx.classList.remove('empty'); document.getElementById('out-ph').style.display = 'none'; const t = document.getElementById('out-txt'), cur = document.getElementById('out-cur'); t.style.display = ''; t.style.color = ''; t.textContent = ''; cur.style.display = 'inline-block'; let i = 0; const iv = setInterval(() => { t.textContent += text[i++] || ''; if (i >= text.length) { clearInterval(iv); cur.style.display = 'none'; } }, 16); }
+function clrForm() { ['ft', 'fc', 'fsc', 'fst', 'fta', 'fv', 'fm', 'fd'].forEach(id => { document.getElementById(id).value = ''; }); resetOut(); }
+function cpOut() { navigator.clipboard.writeText(document.getElementById('out-txt').textContent).then(() => toast('Copied', 's')).catch(() => toast('Copy failed', 'e')); }
+function saveToMine() {
+  if (!user) { openAuth(); toast('Sign in to save entries', 'w'); return; }
+  const t = document.getElementById('ft').value.trim(), sol = document.getElementById('out-txt').textContent;
+  if (!t || !sol) return;
+  const e = { id: Date.now(), title: t, category: document.getElementById('fc').value, mitre: document.getElementById('fm').value.trim(), vulnerability: document.getElementById('fv').value.trim(), solution: sol, severity: 'High', source: 'Hackstreet Boys', savedAt: new Date().toISOString() };
+  mine.unshift(e); saveMineStore(); toast('Saved to My Intel', 's');
+}
+
+/* ─ Explorer ─ */
+const SAMPLE = [
+  { id: 1, title: 'SQL Injection via Login Form', category: 'Web Application Security', attack_type: 'SQL Injection', target_type: 'Web Server / Database', vulnerability: 'Unsanitized user input in authentication query', mitre: 'T1190', detection: 'WAF alerts, anomalous DB query logs', solution: 'Parameterized queries, WAF, least-privilege DB accounts, query logging.', severity: 'High', source: 'dataset' },
+  { id: 2, title: 'Spear Phishing — Executive Impersonation', category: 'Social Engineering', attack_type: 'Phishing', target_type: 'Corporate Employees', vulnerability: 'No DMARC enforcement, insufficient security awareness', mitre: 'T1566.001', detection: 'Email gateway filtering, user-reported suspicious emails', solution: 'DMARC/DKIM/SPF enforcement, MFA, phishing simulation training, email sandboxing.', severity: 'Critical', source: 'dataset' },
+  { id: 3, title: 'Ransomware via RDP Brute Force', category: 'Ransomware', attack_type: 'Brute Force + Ransomware', target_type: 'Windows Endpoints / File Servers', vulnerability: 'Exposed RDP port, weak credentials, no MFA', mitre: 'T1110, T1486', detection: 'Failed login spikes, file entropy monitoring, IDS alerts', solution: 'Disable public RDP, enforce MFA, deploy EDR, maintain offline backups, segment network.', severity: 'Critical', source: 'dataset' },
+  { id: 4, title: 'Insider Data Exfiltration', category: 'Insider Threat', attack_type: 'Unauthorized Data Access', target_type: 'Internal File Systems / Cloud Storage', vulnerability: 'Excessive user permissions, no DLP controls', mitre: 'T1078, T1048', detection: 'UEBA anomaly detection, DLP alerts, access log review', solution: 'Least privilege enforcement, DLP tooling, UEBA, offboarding procedures.', severity: 'High', source: 'dataset' },
+  { id: 5, title: 'DDoS via DNS Amplification', category: 'Network Security', attack_type: 'Distributed Denial of Service', target_type: 'Public Web Infrastructure', vulnerability: 'Open DNS resolvers, no rate limiting', mitre: 'T1498.002', detection: 'Traffic volume anomalies, ISP alerts, CDN dashboards', solution: 'CDN with DDoS scrubbing, rate limiting, anycast routing, close open resolvers.', severity: 'Medium', source: 'dataset' },
+  { id: 6, title: 'Adversarial ML Model Poisoning', category: 'AI/ML Security', attack_type: 'Training Data Poisoning', target_type: 'ML Pipeline / Training Infrastructure', vulnerability: 'Unvalidated training data sources, no data provenance', mitre: 'T1565', detection: 'Model performance drift monitoring, data provenance tracking', solution: 'Validate all training data, adversarial training, output monitoring for drift.', severity: 'High', source: 'dataset' },
+  { id: 7, title: 'Supply Chain Compromise via Third-Party Library', category: 'Cloud Security', attack_type: 'Supply Chain Attack', target_type: 'CI/CD Pipeline / Dependencies', vulnerability: 'Unverified third-party packages, no dependency pinning', mitre: 'T1195.001', detection: 'Dependency scanning alerts, SIEM pipeline anomalies', solution: 'Pin dependency versions, private registry, code signing, SCA tooling.', severity: 'Critical', source: 'dataset' },
+  { id: 8, title: 'IoT Botnet via Default Credentials', category: 'IoT Security', attack_type: 'Default Credential Exploitation', target_type: 'IoT Devices', vulnerability: 'Factory-default credentials not changed post-deployment', mitre: 'T1078.001', detection: 'Unusual outbound traffic, C2 domain blocklists', solution: 'Force password change on first boot, disable Telnet, segment IoT onto dedicated VLAN.', severity: 'High', source: 'dataset' },
+  { id: 9, title: 'Satellite Ground Station Spoofing', category: 'Satellite Infrastructure', attack_type: 'Signal Spoofing', target_type: 'Satellite Ground Control Systems', vulnerability: 'Unauthenticated signal reception, no GPS validation', mitre: 'T1498', detection: 'Signal anomaly detection, cross-reference with orbital data', solution: 'Signal authentication, multi-constellation GNSS, anti-spoofing firmware.', severity: 'Critical', source: 'dataset' },
+  { id: 10, title: 'Credential Stuffing via Leaked Database', category: 'Web Application Security', attack_type: 'Credential Stuffing', target_type: 'Consumer Web Applications', vulnerability: 'No MFA, no rate limiting, password reuse', mitre: 'T1110.004', detection: 'Login failure spikes, geographically anomalous sessions', solution: 'MFA, login rate limiting, HaveIBeenPwned integration, anomalous session alerts.', severity: 'Medium', source: 'dataset' },
+];
+
+async function loadExp() {
+  if (attacks.length) return renderExp();
+  try { const r = await fetch(`${API}/api/attacks`); attacks = r.ok ? await r.json() : SAMPLE; }
+  catch { attacks = SAMPLE; toast('Using local sample data — backend offline', 'w'); }
+  attacks = [...attacks, ...mine.map(e => ({ ...e, source: 'user' }))];
+  popCatFilter(); renderExpStats(); renderExp();
+}
+function popCatFilter() { const sel = document.getElementById('ecat'); [...new Set(attacks.map(a => a.category))].sort().forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; sel.appendChild(o); }); }
+function renderExpStats() { document.getElementById('es1').textContent = attacks.length; document.getElementById('es2').textContent = attacks.filter(a => a.severity === 'Critical').length; document.getElementById('es3').textContent = new Set(attacks.map(a => a.category)).size; document.getElementById('es4').textContent = attacks.filter(a => a.source === 'user').length; }
+function filterExp() {
+  const q = document.getElementById('eq').value.toLowerCase(), sev = document.getElementById('esev').value, cat = document.getElementById('ecat').value;
+  const f = attacks.filter(a => (!q || [a.title, a.category, a.mitre, a.attack_type].some(x => (x || '').toLowerCase().includes(q))) && (!sev || a.severity === sev) && (!cat || a.category === cat));
+  const grid = document.getElementById('egrid'), none = document.getElementById('enone');
+  grid.innerHTML = ''; none.style.display = f.length ? 'none' : 'block';
+  const sevMap = { Critical: 'badge-c', High: 'badge-h', Medium: 'badge-m', Low: 'badge-l' };
+  f.forEach(a => {
+    const card = document.createElement('div'); card.className = 'acard'; card.setAttribute('tabindex', '0'); card.setAttribute('role', 'button'); card.setAttribute('aria-label', `View ${a.title}`);
+    card.innerHTML = `<div class="flex jb ic" style="margin-bottom:5px;"><div class="badge ${sevMap[a.severity] || 'badge-m'}">${esc(a.severity || '')}</div>${a.source === 'user' ? '<span class="badge badge-i">My Intel</span>' : ''}</div><div class="acard-title">${esc(a.title)}</div><div class="acard-cat">${esc(a.category || '')}${a.attack_type ? ` · ${esc(a.attack_type)}` : ''}</div><div class="acard-foot"><span class="acard-mitre">${esc(a.mitre || '')}</span><span class="acard-arr">View →</span></div>`;
+    card.onclick = () => openDr(a); card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDr(a); } };
+    grid.appendChild(card);
+  });
+  document.getElementById('ecnt').textContent = `${f.length} of ${attacks.length}`;
+}
+function renderExp() { filterExp(); }
+
+/* ─ Drawer ─ */
+function openDr(a) {
+  const sevMap = { Critical: 'badge-c', High: 'badge-h', Medium: 'badge-m', Low: 'badge-l' };
+  document.getElementById('drawer-body').innerHTML = `
+    <div class="flex jb ic mb2 wrap gap2"><span class="badge ${sevMap[a.severity] || 'badge-m'}">${esc(a.severity || '—')}</span><button class="btn btn-primary btn-sm" onclick="analyzeFromDr()">Analyze in Hackstreet Boys →</button></div>
+    <div class="mb2"><div class="drawer-lbl">Title</div><div class="drawer-val" style="font-weight:600;">${esc(a.title)}</div></div>
+    <div class="mb2"><div class="drawer-lbl">Category</div><div class="drawer-val">${esc(a.category || '—')}</div></div>
+    <div class="mb2"><div class="drawer-lbl">Attack type</div><div class="drawer-val">${esc(a.attack_type || '—')}</div></div>
+    <div class="mb2"><div class="drawer-lbl">Target type</div><div class="drawer-val">${esc(a.target_type || '—')}</div></div>
+    <div class="mb2"><div class="drawer-lbl">Vulnerability</div><div class="drawer-val">${esc(a.vulnerability || '—')}</div></div>
+    <div class="mb2"><div class="drawer-lbl">MITRE ATT&CK</div><div class="drawer-val mono">${esc(a.mitre || '—')}</div></div>
+    <div class="mb2"><div class="drawer-lbl">Detection method</div><div class="drawer-val">${esc(a.detection || '—')}</div></div>
+    <hr><div class="drawer-lbl mb1">Defense / solution</div><div class="drawer-solution">${esc(a.solution || 'Run Hackstreet Boys to generate a recommendation.')}</div>`;
+  window.__da = a;
+  document.getElementById('overlay').classList.add('open'); document.getElementById('drawer').classList.add('open');
+}
+function closeDr() { document.getElementById('overlay').classList.remove('open'); document.getElementById('drawer').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDr(); });
+function analyzeFromDr() {
+  const a = window.__da; if (!a) return; closeDr(); goTab('analyze');
+  document.getElementById('ft').value = a.title || ''; document.getElementById('fc').value = a.category || '';
+  document.getElementById('fta').value = a.target_type || ''; document.getElementById('fv').value = a.vulnerability || '';
+  document.getElementById('fm').value = a.mitre || ''; document.getElementById('fd').value = a.detection || '';
+  toast('Profile loaded — click Generate Defense', 's');
+}
+
+/* ─ Charts ─ */
+function buildCharts() {
+  Chart.defaults.color = '#37474f'; Chart.defaults.borderColor = 'rgba(47,60,71,0.12)'; Chart.defaults.font.family = "'Source Serif 4',Georgia,serif"; Chart.defaults.font.size = 12;
+
+  new Chart(document.getElementById('ch-cat'), { type: 'bar', data: { labels: ['Web App Security', 'Network Security', 'Insider Threat', 'Malware', 'Cloud Security', 'AI/ML Security', 'Wireless', 'Mobile Security', 'IoT / Embedded', 'Satellite Infra'], datasets: [{ label: 'Entries', data: [501, 501, 565, 527, 501, 496, 534, 500, 455, 515], backgroundColor: 'rgba(169,200,156,.55)', borderColor: 'rgba(122,171,106,.85)', borderWidth: 1, borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { callback: v => v >= 1000 ? v / 1000 + 'k' : v } } } } });
+
+  new Chart(document.getElementById('ch-sev'), { type: 'doughnut', data: { labels: ['Critical (28%)', 'High (38%)', 'Medium (22%)', 'Low (12%)'], datasets: [{ data: [28, 38, 22, 12], backgroundColor: ['rgba(90,110,80,.85)', 'rgba(122,171,106,.85)', 'rgba(169,200,156,.8)', 'rgba(200,219,191,.8)'], borderColor: ['#5a6e50', '#7aab6a', '#a9c89c', '#c8dbbf'], borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { padding: 14 } } } } });
+
+  new Chart(document.getElementById('ch-def'), { type: 'bar', data: { labels: ['Firewall / WAF', 'MFA', 'IDS / IPS', 'Encryption', 'EDR', 'Rate Limiting', 'DLP', 'SIEM', 'Patching', 'Least Privilege'], datasets: [{ label: 'Frequency', data: [4200, 3500, 3800, 2900, 2600, 1700, 2200, 1900, 1500, 3100], backgroundColor: 'rgba(122,171,106,.5)', borderColor: 'rgba(122,171,106,.85)', borderWidth: 1, borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { callback: v => v >= 1000 ? v / 1000 + 'k' : v } } } } });
+
+  new Chart(document.getElementById('ch-ent'), { type: 'bar', data: { labels: ['IoT Security', 'Insider Threat', 'Social Engineering', 'Web App Sec.', 'AI/ML Security', 'Network Sec.', 'Ransomware', 'Cloud Security'], datasets: [{ label: 'Defense entropy', data: [2.81, 2.64, 2.41, 2.12, 1.95, 1.78, 1.42, 1.23], backgroundColor: ctx => { const v = ctx.dataset.data[ctx.dataIndex]; return v > 2.5 ? 'rgba(90,110,80,.85)' : v > 2.0 ? 'rgba(122,171,106,.8)' : v > 1.6 ? 'rgba(169,200,156,.8)' : 'rgba(200,219,191,.8)'; }, borderWidth: 0, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `Entropy ${c.raw}: ${c.raw > 2.5 ? 'Highly fragmented' : c.raw > 1.8 ? 'Moderate' : 'Consistent'}` } } }, scales: { y: { min: 0, max: 3.2, title: { display: true, text: 'Shannon entropy (higher = more fragmented)' } } } } });
+
+  new Chart(document.getElementById('ch-loss'), { type: 'line', data: { labels: ['Start', 'Ep 1', 'Ep 1.5', 'Ep 2', 'Ep 2.5', 'Ep 3'], datasets: [{ label: 'Training loss', data: [3.82, 3.19, 2.85, 2.61, 2.40, 2.24], borderColor: '#a9c89c', backgroundColor: 'rgba(169,200,156,.1)', tension: .4, pointRadius: 4, pointBackgroundColor: '#a9c89c', fill: true }, { label: 'Validation loss', data: [3.91, 3.30, 2.95, 2.72, 2.55, 2.41], borderColor: '#2a7a5a', backgroundColor: 'rgba(42,122,90,.05)', tension: .4, pointRadius: 4, pointBackgroundColor: '#2a7a5a', fill: true }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { boxWidth: 12, padding: 18 } } }, scales: { y: { title: { display: true, text: 'Cross-entropy loss' } } } } });
+}
+
+/* ─ My Intel ─ */
+function saveMineStore() { localStorage.setItem('cs_mine', JSON.stringify(mine)); renderMine(); }
+function renderMine() {
+  const grid = document.getElementById('mine-grid'), empty = document.getElementById('mine-empty'), cnt = document.getElementById('mine-cnt');
+  cnt.textContent = mine.length;
+  if (!mine.length) { grid.innerHTML = ''; empty.style.display = 'flex'; return; }
+  empty.style.display = 'none'; grid.innerHTML = '';
+  const sevMap = { Critical: 'badge-c', High: 'badge-h', Medium: 'badge-m', Low: 'badge-l' };
+  mine.forEach((e, i) => {
+    const card = document.createElement('div'); card.className = 'acard';
+    card.innerHTML = `<div class="flex jb ic" style="margin-bottom:5px;"><span class="badge ${sevMap[e.severity] || 'badge-h'}">${esc(e.severity || 'High')}</span><span class="badge badge-i">${e.source === 'Hackstreet Boys' ? 'AI Generated' : 'Manual'}</span></div><div class="acard-title">${esc(e.title)}</div><div class="acard-cat">${esc(e.category || '')}${e.mitre ? ` · ${esc(e.mitre)}` : ''}</div><div class="acard-foot"><span class="acard-mitre" style="font-size:.63rem;color:var(--txt3);">${new Date(e.savedAt || Date.now()).toLocaleDateString()}</span><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();delEntry(${i})" style="padding:2px 8px;font-size:.65rem;">Delete</button></div>`;
+    card.onclick = () => openDr(e); grid.appendChild(card);
+  });
+}
+function addEntry() {
+  if (!user) { openAuth(); toast('Sign in to save entries', 'w'); return; }
+  const t = document.getElementById('mtt').value.trim(), sol = document.getElementById('mso').value.trim();
+  if (!t) { toast('Title is required', 'e'); document.getElementById('mtt').focus(); return; }
+  if (!sol) { toast('Defense/solution is required', 'e'); document.getElementById('mso').focus(); return; }
+  const e = { id: Date.now(), title: t, category: document.getElementById('mct').value, severity: document.getElementById('msv').value, mitre: document.getElementById('mmi').value.trim(), vulnerability: document.getElementById('mvu').value.trim(), solution: sol, source: 'user', savedAt: new Date().toISOString() };
+  mine.unshift(e); saveMineStore(); clrMine(); toast('Entry saved', 's');
+  attacks = [...SAMPLE, ...mine.map(x => ({ ...x, source: 'user' }))];
+}
+function clrMine() { ['mtt', 'mct', 'msv', 'mmi', 'mvu', 'mso'].forEach(id => document.getElementById(id).value = ''); }
+function delEntry(i) { mine.splice(i, 1); saveMineStore(); toast('Entry deleted', 's'); }
+function clearAll() { if (!confirm('Delete all saved entries?')) return; mine = []; saveMineStore(); toast('All entries cleared', 's'); }
+function exportMine() { const blob = new Blob([JSON.stringify(mine, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Hackstreet Boys_intel.json'; a.click(); }
+
+/* ─ Toasts ─ */
+function toast(msg, t = 's') {
+  const icons = { s: '✓', e: '✕', w: '!' };
+  const el = document.createElement('div'); el.className = `toast toast-${t}`;
+  el.innerHTML = `<span class="toast-icon">${icons[t] || '•'}</span><span>${esc(msg)}</span>`;
+  document.getElementById('toasts').appendChild(el); setTimeout(() => el.remove(), 4200);
+}
+
+/* ─ Util ─ */
+function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+</script>
+</body>
+</html>
